@@ -83,7 +83,7 @@ Por cada `audios/<nombre>.<ext>` quedan:
 Las corridas son **incrementales**:
 
 - Un audio se salta solo si tiene un `_notas.json` válido. Si falta el `.md`, se regenera desde el JSON.
-- Si existe `_transcripcion.txt`, se reutiliza; si ningún pendiente necesita transcripción, Whisper
+- Si existe `_transcripcion.txt`, se reutiliza; si ningún archivo sin minuta necesita transcripción, Whisper
   ni se carga. Para regenerar solo la minuta, borrá el `_notas.json`; para re-transcribir, borrá
   también el `_transcripcion.txt`.
 - Un archivo que falla (audio corrupto, JSON inválido tras el reintento, error de Ollama) no corta el

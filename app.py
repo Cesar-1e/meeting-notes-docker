@@ -479,13 +479,13 @@ def main() -> None:
 
     skipped = len(audio_files) - len(pending)
     if not pending:
-        print(f"Los {skipped} audio(s) ya tienen su minuta. Nada que hacer.")
+        print(f"Los {skipped} archivo(s) ya tienen su minuta. Nada que hacer.")
         return
 
     total = len(pending)
     print(
-        f"Encontrados {len(audio_files)} audio(s) en {audio_dir}: "
-        f"{total} pendiente(s), {skipped} ya procesado(s)\n"
+        f"Encontrados {len(audio_files)} archivo(s) en {audio_dir}: "
+        f"{total} sin minuta (se procesan ahora), {skipped} ya con minuta\n"
     )
 
     failed: list[Job] = []
@@ -537,7 +537,7 @@ def main() -> None:
             failed.append(job)
     print(f"Fase 2 (extracción): {time.time() - phase_start:.1f}s\n")
 
-    print(f"Listo: {ok} exitoso(s), {len(failed)} con error, de {total} pendiente(s).")
+    print(f"Listo: {ok} minuta(s) generada(s), {len(failed)} con error.")
     if failed:
         print("Con error: " + ", ".join(j.audio_path.name for j in failed))
         sys.exit(1)
