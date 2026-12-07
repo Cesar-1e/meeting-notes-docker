@@ -1,4 +1,10 @@
 __pycache__/
-audios/
+.env
+audios/*
 !audios/.gitkeep
+*_transcripcion.txt
+*_notas.json
+*_notas.md
+*.tmp
+# Los prompts reales son personales; solo se versionan los .md.example.
 prompts/*.md

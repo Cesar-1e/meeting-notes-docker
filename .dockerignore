@@ -1,0 +1,7 @@
+.git
+.env
+audios/
+prompts/*.md
+docs/
+__pycache__/
+*.tmp

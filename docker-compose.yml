@@ -1,30 +1,69 @@
+# Job batch: podman compose run --rm meeting-notes
 services:
   meeting-notes:
     build: .
+    image: localhost/meeting-notes:latest
+    env_file:
+      - path: .env
+        required: false
     environment:
+      # Modelos
       LLM_MODEL: ${LLM_MODEL:-qwen3.5:9b}
       WHISPER_MODEL: ${WHISPER_MODEL:-large-v3}
-      COMPUTE_TYPE: float16
+      COMPUTE_TYPE: ${COMPUTE_TYPE:-float16}
       LANGUAGE: ${LANGUAGE:-es}
       PROMPT_TEMPLATE: ${PROMPT_TEMPLATE:-general}
-      NUM_CTX: ${NUM_CTX:-32768}
-      NUM_GPU: ${NUM_GPU:-}
+      WHISPER_BEAM_SIZE: ${WHISPER_BEAM_SIZE:-5}
+      WHISPER_CPU_THREADS: ${WHISPER_CPU_THREADS:-8}
+      VAD_ENABLED: ${VAD_ENABLED:-true}
+      VAD_MIN_SILENCE_MS: ${VAD_MIN_SILENCE_MS:-500}
+      # Contexto
+      NUM_CTX_MAP: ${NUM_CTX_MAP:-8192}
+      NUM_CTX_REDUCE: ${NUM_CTX_REDUCE:-16384}
+      MAP_CHUNK_TOKENS: ${MAP_CHUNK_TOKENS:-5000}
+      MAP_OVERLAP_TOKENS: ${MAP_OVERLAP_TOKENS:-300}
+      RESPONSE_TOKENS: ${RESPONSE_TOKENS:-4096}
       THINK: ${THINK:-false}
-      OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-}
-      OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-}
+      # Recursos del LLM
+      NUM_GPU: ${NUM_GPU:-}
+      NUM_THREAD: ${NUM_THREAD:-}
+      OLLAMA_FLASH_ATTENTION: ${OLLAMA_FLASH_ATTENTION:-1}
+      OLLAMA_KV_CACHE_TYPE: ${OLLAMA_KV_CACHE_TYPE:-q8_0}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-5m}
+      # Recursos del contenedor (informativos; los aplican mem_limit/cpus/shm_size)
+      MEM_LIMIT: ${MEM_LIMIT:-80g}
+      CPUS: ${CPUS:-24}
+      SHM_SIZE: ${SHM_SIZE:-2g}
+      # Preflight
+      GPU_INDEX: ${GPU_INDEX:-0}
+      MIN_VRAM_MIB: ${MIN_VRAM_MIB:-15360}
+      MIN_DRIVER: ${MIN_DRIVER:-570}
+      MIN_COMPUTE_CAP: ${MIN_COMPUTE_CAP:-8.0}
+      # Offline
+      HF_HUB_OFFLINE: ${HF_HUB_OFFLINE:-0}
+      HF_HUB_DISABLE_TELEMETRY: ${HF_HUB_DISABLE_TELEMETRY:-1}
+    # GPU por CDI (Podman rootless en Bluefin); label=disable para que SELinux no bloquee el dispositivo.
+    devices:
+      - nvidia.com/gpu=all
+    security_opt:
+      - label=disable
+    mem_limit: ${MEM_LIMIT:-80g}
+    cpus: ${CPUS:-24}
+    shm_size: ${SHM_SIZE:-2g}
+    # Reenvía señales (Ctrl+C, podman stop) y recolecta procesos: Python no es PID 1.
+    init: true
     volumes:
-      - ./audios:/app/audios
-      - ./prompts:/app/prompts
+      - ./audios:/app/audios:z
+      - ./prompts:/app/prompts:z
       - whisper-cache:/root/.cache/huggingface
       - ollama-models:/root/.ollama
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+      - cuda-cache:/root/.nv
 
+# Nombres fijos: run-gpu.sh usa los mismos volúmenes.
 volumes:
   whisper-cache:
+    name: meeting-notes-whisper-cache
   ollama-models:
+    name: meeting-notes-ollama-models
+  cuda-cache:
+    name: meeting-notes-cuda-cache
